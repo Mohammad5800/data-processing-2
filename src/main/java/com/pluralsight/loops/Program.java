@@ -1,5 +1,7 @@
 package com.pluralsight.loops;
 
+import com.pluralsight.loops.Person;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -26,51 +28,39 @@ public class Program {
         System.out.print("Enter a name to search: ");
         String searchName = scanner.nextLine();
 
-        List<Person> matches = new ArrayList<>();
-
-        for (Person person : people) {
-
-            if (person.getFirstName().equalsIgnoreCase(searchName)
-                    || person.getLastName().equalsIgnoreCase(searchName)) {
-
-                matches.add(person);
-            }
-        }
+        List<Person> matches = people.stream()
+                .filter(person ->
+                        person.getFirstName().equalsIgnoreCase(searchName)
+                                || person.getLastName().equalsIgnoreCase(searchName))
+                .toList();
 
         System.out.println("\nMatches:");
 
         if (matches.isEmpty()) {
             System.out.println("No matches found.");
         } else {
-
-            for (Person person : matches) {
-                System.out.println(
-                        person.getFirstName()
-                                + " "
-                                + person.getLastName()
-                                + " Age: "
-                                + person.getAge());
-            }
+            matches.forEach(person ->
+                    System.out.println(
+                            person.getFirstName() + " "
+                                    + person.getLastName()
+                                    + " Age: "
+                                    + person.getAge()));
         }
 
-        int totalAge = 0;
-        int oldest = people.get(0).getAge();
-        int youngest = people.get(0).getAge();
+        double averageAge = people.stream()
+                .mapToInt(Person::getAge)
+                .average()
+                .orElse(0);
 
-        for (Person person : people) {
+        int oldest = people.stream()
+                .mapToInt(Person::getAge)
+                .max()
+                .orElse(0);
 
-            totalAge += person.getAge();
-
-            if (person.getAge() > oldest) {
-                oldest = person.getAge();
-            }
-
-            if (person.getAge() < youngest) {
-                youngest = person.getAge();
-            }
-        }
-
-        double averageAge = (double) totalAge / people.size();
+        int youngest = people.stream()
+                .mapToInt(Person::getAge)
+                .min()
+                .orElse(0);
 
         System.out.println("\nAverage Age: " + averageAge);
         System.out.println("Oldest Age: " + oldest);
